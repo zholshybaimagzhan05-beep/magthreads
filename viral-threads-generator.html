@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Viral Threads Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background-color: #000000;
+            color: #ffffff;
+        }
+        .thread-card {
+            transition: all 0.3s ease;
+            background-color: #1a1a1a;
+            border: 1px solid #2a2a2a;
+        }
+        .thread-card:hover {
+            background-color: #222222;
+            border-color: #3a3a3a;
+        }
+        input, select, textarea {
+            background-color: #1a1a1a;
+            color: #ffffff;
+            border: 1px solid #2a2a2a;
+        }
+        input:focus, select:focus, textarea:focus {
+            background-color: #222222;
+            border-color: #3a3a3a;
+            outline: none;
+        }
+        input::placeholder, textarea::placeholder {
+            color: #666666;
+        }
+        .card-bg {
+            background-color: #0a0a0a;
+            border: 1px solid #1a1a1a;
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #ffffff 0%, #999999 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <div class="container mx-auto px-4 py-8 max-w-4xl">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <div class="flex justify-end mb-4">
+                <select 
+                    id="interfaceLanguage" 
+                    class="px-3 py-2 rounded-lg text-sm"
+                >
+                    <option value="en">🇬🇧 English</option>
+                    <option value="ru">🇷🇺 Русский</option>
+                    <option value="kz">🇰🇿 Қазақша</option>
+                </select>
+            </div>
+            <h1 class="text-5xl font-bold gradient-text mb-3">
+                🧵 <span data-i18n="title">Viral Threads Generator</span>
+            </h1>
+            <p class="text-gray-400 text-lg" data-i18n="subtitle">Create engaging Twitter/X threads powered by AI</p>
+            <p class="text-gray-600 text-sm mt-2">by Magzhan Zholshybai</p>
+        </div>
+
+        <!-- Project Selection Section -->
+        <div class="card-bg rounded-2xl shadow-xl p-6 mb-8">
+            <div class="flex justify-between items-center mb-4">
+                <label class="block text-gray-300 font-semibold" data-i18n="yourProjects">Your Projects</label>
+                <button 
+                    id="addProjectBtn" 
+                    class="px-4 py-2 bg-white text-black rounded-lg hover:bg-gray-200 transition text-sm font-semibold"
+                >
+                    ➕ <span data-i18n="addProject">Add Project</span>
+                </button>
+            </div>
+            <select 
+                id="projectSelect" 
+                class="w-full px-4 py-3 rounded-lg transition"
+            >
+                <option value="" data-i18n="selectProject">Select a project (optional)</option>
+            </select>
+        </div>
+
+        <!-- Project Modal -->
+        <div id="projectModal" class="hidden fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 p-4">
+            <div class="card-bg rounded-2xl shadow-2xl p-8 max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-white" data-i18n="addNewProject">Add New Project</h2>
+                    <button id="closeModalBtn" class="text-gray-400 hover:text-white text-2xl">✕</button>
+                </div>
+
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-gray-300 font-semibold mb-2" data-i18n="projectName">Project Name *</label>
+                        <input 
+                            type="text" 
+                            id="projectName" 
+                            data-i18n-placeholder="projectNamePlaceholder"
+                            placeholder="e.g., My Startup, Personal Brand, etc."
+                            class="w-full px-4 py-3 rounded-lg transition"
+                        />
+                    </div>
+
+                    <div>
+                        <label class="block text-gray-300 font-semibold mb-2" data-i18n="projectMission">Mission / Purpose *</label>
+                        <textarea 
+                            id="projectMission" 
+                            data-i18n-placeholder="projectMissionPlaceholder"
+                            placeholder="What is your project's mission? What problem are you solving?"
+                            class="w-full px-4 py-3 rounded-lg transition h-24 resize-none"
+                        ></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-gray-300 font-semibold mb-2" data-i18n="targetAudience">Target Audience</label>
+                        <input 
+                            type="text" 
+                            id="projectAudience" 
+                            data-i18n-placeholder="targetAudiencePlaceholder"
+                            placeholder="e.g., entrepreneurs, developers, marketers"
+                            class="w-full px-4 py-3 rounded-lg transition"
+                        />
+                    </div>
+
+                    <div>
+                        <label class="block text-gray-300 font-semibold mb-2" data-i18n="commStyle">Communication Style</label>
+                        <select 
+                            id="projectCommStyle" 
+                            class="w-full px-4 py-3 rounded-lg transition"
+                        >
+                            <option value="professional" data-i18n="styleProfessional">Professional & Formal</option>
+                            <option value="casual" data-i18n="styleCasual">Casual & Friendly</option>
+                            <option value="inspirational" data-i18n="styleInspirational">Inspirational & Motivational</option>
+                            <option value="educational" data-i18n="styleEducational">Educational & Informative</option>
+                            <option value="humorous" data-i18n="styleHumorous">Humorous & Entertaining</option>
+                            <option value="authoritative" data-i18n="styleAuthoritative">Authoritative & Expert</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-gray-300 font-semibold mb-2" data-i18n="keyValues">Key Values (comma separated)</label>
+                        <input 
+                            type="text" 
+                            id="projectValues" 
+                            data-i18n-placeholder="keyValuesPlaceholder"
+                            placeholder="e.g., innovation, transparency, community"
+                            class="w-full px-4 py-3 rounded-lg transition"
+                        />
+                    </div>
+
+                    <div>
+                        <label class="block text-gray-300 font-semibold mb-2" data-i18n="keyTopics">Key Topics / Themes</label>
+                        <input 
+                            type="text" 
+                            id="projectTopics" 
+                            data-i18n-placeholder="keyTopicsPlaceholder"
+                            placeholder="e.g., productivity, AI, startups"
+                            class="w-full px-4 py-3 rounded-lg transition"
+                        />
+                    </div>
+
+                    <div>
+                        <label class="block text-gray-300 font-semibold mb-2" data-i18n="brandVoice">Brand Voice Description</label>
+                        <textarea 
+                            id="projectVoice" 
+                            data-i18n-placeholder="brandVoicePlaceholder"
+                            placeholder="Describe how your brand should sound (e.g., 'confident but humble', 'technical but accessible')"
+                            class="w-full px-4 py-3 rounded-lg transition h-20 resize-none"
+                        ></textarea>
+                    </div>
+                </div>
+
+                <div class="flex gap-3 mt-6">
+                    <button 
+                        id="saveProjectBtn" 
+                        class="flex-1 bg-white text-black font-bold py-3 rounded-lg hover:bg-gray-200 transition"
+                    >
+                        💾 <span data-i18n="saveProject">Save Project</span>
+                    </button>
+                    <button 
+                        id="cancelModalBtn" 
+                        class="flex-1 bg-gray-800 text-white font-bold py-3 rounded-lg hover:bg-gray-700 transition"
+                    >
+                        <span data-i18n="cancel">Cancel</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Input Section -->
+        <div class="card-bg rounded-2xl shadow-xl p-8 mb-8">
+            <div class="mb-6">
+                <label class="block text-gray-300 font-semibold mb-2" data-i18n="threadTopic">Thread Topic</label>
+                <input 
+                    type="text" 
+                    id="topicInput" 
+                    data-i18n-placeholder="threadTopicPlaceholder"
+                    placeholder="e.g., '10 lessons learned from building a startup'"
+                    class="w-full px-4 py-3 rounded-lg transition"
+                />
+            </div>
+
+            <div class="mb-6">
+                <label class="block text-gray-300 font-semibold mb-2" data-i18n="threadStyle">Thread Style</label>
+                <select 
+                    id="styleSelect" 
+                    class="w-full px-4 py-3 rounded-lg transition"
+                >
+                    <option value="educational" data-i18n="threadStyleEducational">📚 Educational</option>
+                    <option value="storytelling" data-i18n="threadStyleStorytelling">📖 Storytelling</option>
+                    <option value="controversial" data-i18n="threadStyleControversial">🔥 Controversial/Hot Take</option>
+                    <option value="listicle" data-i18n="threadStyleListicle">📝 Listicle</option>
+                    <option value="motivational" data-i18n="threadStyleMotivational">💪 Motivational</option>
+                    <option value="humorous" data-i18n="threadStyleHumorous">😄 Humorous</option>
+                </select>
+            </div>
+
+            <div class="mb-6">
+                <label class="block text-gray-300 font-semibold mb-2" data-i18n="contentLanguage">Language</label>
+                <select 
+                    id="languageSelect" 
+                    class="w-full px-4 py-3 rounded-lg transition"
+                >
+                    <option value="english">🇬🇧 English</option>
+                    <option value="russian">🇷🇺 Русский</option>
+                    <option value="kazakh">🇰🇿 Қазақша</option>
+                </select>
+            </div>
+
+            <div class="mb-6">
+                <label class="block text-gray-300 font-semibold mb-2" data-i18n="numberOfTweets">Number of Tweets (3-15)</label>
+                <input 
+                    type="range" 
+                    id="tweetCount" 
+                    min="3" 
+                    max="15" 
+                    value="7" 
+                    class="w-full"
+                />
+                <div class="text-center text-white font-semibold mt-2">
+                    <span id="tweetCountDisplay">7</span> <span data-i18n="tweets">tweets</span>
+                </div>
+            </div>
+
+            <button 
+                id="generateBtn" 
+                class="w-full bg-white text-black font-bold py-4 rounded-lg hover:bg-gray-200 transition shadow-lg"
+            >
+                ✨ <span data-i18n="generateThread">Generate Thread</span>
+            </button>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loadingState" class="hidden card-bg rounded-2xl shadow-xl p-8 mb-8">
+            <div class="flex flex-col items-center">
+                <div class="animate-spin rounded-full h-16 w-16 border-b-4 border-white mb-4"></div>
+                <p class="text-gray-400 text-lg" data-i18n="loadingMessage">Crafting your viral thread...</p>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div id="resultsSection" class="hidden">
+            <div class="card-bg rounded-2xl shadow-xl p-8 mb-8">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-white" data-i18n="yourThread">Your Thread</h2>
+                    <div class="flex gap-3">
+                        <button 
+                            id="copyAllBtn" 
+                            class="px-4 py-2 bg-white text-black rounded-lg hover:bg-gray-200 transition text-sm font-semibold"
+                        >
+                            📋 <span data-i18n="copyAll">Copy All</span>
+                        </button>
+                        <button 
+                            id="regenerateBtn" 
+                            class="px-4 py-2 bg-gray-800 text-white rounded-lg hover:bg-gray-700 transition text-sm font-semibold"
+                        >
+                            🔄 <span data-i18n="regenerate">Regenerate</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="threadContainer" class="space-y-4"></div>
+            </div>
+
+            <!-- Tips Section -->
+            <div class="card-bg rounded-2xl shadow-xl p-8">
+                <h3 class="text-xl font-bold mb-4 text-white" data-i18n="proTips">💡 Pro Tips for Viral Threads</h3>
+                <ul class="space-y-2 text-gray-400">
+                    <li class="flex items-start">
+                        <span class="mr-2">•</span>
+                        <span data-i18n="tip1">Hook them in the first tweet with a bold statement or question</span>
+                    </li>
+                    <li class="flex items-start">
+                        <span class="mr-2">•</span>
+                        <span data-i18n="tip2">Use line breaks and emojis strategically for readability</span>
+                    </li>
+                    <li class="flex items-start">
+                        <span class="mr-2">•</span>
+                        <span data-i18n="tip3">End with a clear call-to-action (follow, retweet, engage)</span>
+                    </li>
+                    <li class="flex items-start">
+                        <span class="mr-2">•</span>
+                        <span data-i18n="tip4">Post during peak hours (9-11 AM or 6-9 PM)</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Translations
+        const translations = {
+            en: {
+                title: "Viral Threads Generator",
+                subtitle: "Create engaging Twitter/X threads powered by AI",
+                yourProjects: "Your Projects",
+                addProject: "Add Project",
+                selectProject: "Select a project (optional)",
+                addNewProject: "Add New Project",
+                projectName: "Project Name *",
+                projectNamePlaceholder: "e.g., My Startup, Personal Brand, etc.",
+                projectMission: "Mission / Purpose *",
+                projectMissionPlaceholder: "What is your project's mission? What problem are you solving?",
+                targetAudience: "Target Audience",
+                targetAudiencePlaceholder: "e.g., entrepreneurs, developers, marketers",
+                commStyle: "Communication Style",
+                styleProfessional: "Professional & Formal",
+                styleCasual: "Casual & Friendly",
+                styleInspirational: "Inspirational & Motivational",
+                styleEducational: "Educational & Informative",
+                styleHumorous: "Humorous & Entertaining",
+                styleAuthoritative: "Authoritative & Expert",
+                keyValues: "Key Values (comma separated)",
+                keyValuesPlaceholder: "e.g., innovation, transparency, community",
+                keyTopics: "Key Topics / Themes",
+                keyTopicsPlaceholder: "e.g., productivity, AI, startups",
+                brandVoice: "Brand Voice Description",
+                brandVoicePlaceholder: "Describe how your brand should sound (e.g., 'confident but humble', 'technical but accessible')",
+                saveProject: "Save Project",
+                cancel: "Cancel",
+                threadTopic: "Thread Topic",
+                threadTopicPlaceholder: "e.g., '10 lessons learned from building a startup'",
+                threadStyle: "Thread Style",
+                threadStyleEducational: "📚 Educational",
+                threadStyleStorytelling: "📖 Storytelling",
+                threadStyleControversial: "🔥 Controversial/Hot Take",
+                threadStyleListicle: "📝 Listicle",
+                threadStyleMotivational: "💪 Motivational",
+                threadStyleHumorous: "😄 Humorous",
+                contentLanguage: "Language",
+                numberOfTweets: "Number of Tweets (3-15)",
+                tweets: "tweets",
+                generateThread: "Generate Thread",
+                loadingMessage: "Crafting your viral thread...",
+                yourThread: "Your Thread",
+                copyAll: "Copy All",
+                regenerate: "Regenerate",
+                proTips: "💡 Pro Tips for Viral Threads",
+                tip1: "Hook them in the first tweet with a bold statement or question",
+                tip2: "Use line breaks and emojis strategically for readability",
+                tip3: "End with a clear call-to-action (follow, retweet, engage)",
+                tip4: "Post during peak hours (9-11 AM or 6-9 PM)",
+                copy: "Copy",
+                characters: "characters",
+                projectSaved: "Project saved! 💾",
+                tweetCopied: "Tweet copied! 📋",
+                allTweetsCopied: "All tweets copied! 📋",
+                fillRequired: "Please fill in the required fields (Project Name and Mission)",
+                enterTopic: "Please enter a thread topic!"
+            },
+            ru: {
+                title: "Генератор Вирусных Тредов",
+                subtitle: "Создавайте вовлекающие треды для Twitter/X с помощью ИИ",
+                yourProjects: "Ваши Проекты",
+                addProject: "Добавить Проект",
+                selectProject: "Выберите проект (необязательно)",
+                addNewProject: "Добавить Новый Проект",
+                projectName: "Название Проекта *",
+                projectNamePlaceholder: "например, Мой Стартап, Личный Бренд и т.д.",
+                projectMission: "Миссия / Цель *",
+                projectMissionPlaceholder: "Какая миссия у вашего проекта? Какую проблему вы решаете?",
+                targetAudience: "Целевая Аудитория",
+                targetAudiencePlaceholder: "например, предприниматели, разработчики, маркетологи",
+                commStyle: "Стиль Коммуникации",
+                styleProfessional: "Профессиональный и Формальный",
+                styleCasual: "Непринужденный и Дружелюбный",
+                styleInspirational: "Вдохновляющий и Мотивирующий",
+                styleEducational: "Образовательный и Информативный",
+                styleHumorous: "Юмористический и Развлекательный",
+                styleAuthoritative: "Авторитетный и Экспертный",
+                keyValues: "Ключевые Ценности (через запятую)",
+                keyValuesPlaceholder: "например, инновации, прозрачность, сообщество",
+                keyTopics: "Ключевые Темы",
+                keyTopicsPlaceholder: "например, продуктивность, ИИ, стартапы",
+                brandVoice: "Описание Голоса Бренда",
+                brandVoicePlaceholder: "Опишите, как должен звучать ваш бренд (например, 'уверенно, но скромно', 'технично, но доступно')",
+                saveProject: "Сохранить Проект",
+                cancel: "Отмена",
+                threadTopic: "Тема Треда",
+                threadTopicPlaceholder: "например, '10 уроков от создания стартапа'",
+                threadStyle: "Стиль Треда",
+                threadStyleEducational: "📚 Образовательный",
+                threadStyleStorytelling: "📖 Повествовательный",
+                threadStyleControversial: "🔥 Провокационный",
+                threadStyleListicle: "📝 Список",
+                threadStyleMotivational: "💪 Мотивационный",
+                threadStyleHumorous: "😄 Юмористический",
+                contentLanguage: "Язык",
+                numberOfTweets: "Количество Твитов (3-15)",
+                tweets: "твитов",
+                generateThread: "Создать Тред",
+                loadingMessage: "Создаём ваш вирусный тред...",
+                yourThread: "Ваш Тред",
+                copyAll: "Скопировать Всё",
+                regenerate: "Пересоздать",
+                proTips: "💡 Советы для Вирусных Тредов",
+                tip1: "Зацепите с первого твита смелым утверждением или вопросом",
+                tip2: "Используйте переносы строк и эмодзи стратегически для читабельности",
+                tip3: "Завершайте чётким призывом к действию (подписка, ретвит, взаимодействие)",
+                tip4: "Публикуйте в часы пик (9-11 утра или 6-9 вечера)",
+                copy: "Копировать",
+                characters: "символов",
+                projectSaved: "Проект сохранён! 💾",
+                tweetCopied: "Твит скопирован! 📋",
+                allTweetsCopied: "Все твиты скопированы! 📋",
+                fillRequired: "Пожалуйста, заполните обязательные поля (Название Проекта и Миссия)",
+                enterTopic: "Пожалуйста, введите тему треда!"
+            },
+            kz: {
+                title: "Вирустық Тред Генераторы",
+                subtitle: "AI көмегімен Twitter/X үшін қызықты тредтер жасаңыз",
+                yourProjects: "Сіздің Жобаларыңыз",
+                addProject: "Жоба Қосу",
+                selectProject: "Жобаны таңдаңыз (міндетті емес)",
+                addNewProject: "Жаңа Жоба Қосу",
+                projectName: "Жоба Атауы *",
+                projectNamePlaceholder: "мыс., Менің Стартапым, Жеке Брендім т.б.",
+                projectMission: "Миссия / Мақсат *",
+                projectMissionPlaceholder: "Жобаңыздың миссиясы қандай? Қандай мәселені шешесіз?",
+                targetAudience: "Мақсатты Аудитория",
+                targetAudiencePlaceholder: "мыс., кәсіпкерлер, әзірлеушілер, маркетологтар",
+                commStyle: "Коммуникация Стилі",
+                styleProfessional: "Кәсіби және Ресми",
+                styleCasual: "Еркін және Достық",
+                styleInspirational: "Шабыттандыратын және Мотивациялық",
+                styleEducational: "Білім беретін және Ақпараттық",
+                styleHumorous: "Әзілді және Көңілді",
+                styleAuthoritative: "Беделді және Сарапшылық",
+                keyValues: "Негізгі Құндылықтар (үтірмен бөлінген)",
+                keyValuesPlaceholder: "мыс., инновация, ашықтық, қоғамдастық",
+                keyTopics: "Негізгі Тақырыптар",
+                keyTopicsPlaceholder: "мыс., өнімділік, AI, стартаптар",
+                brandVoice: "Бренд Дауысының Сипаттамасы",
+                brandVoicePlaceholder: "Брендіңіз қалай естілуі керектігін сипаттаңыз (мыс., 'сенімді, бірақ қарапайым', 'техникалық, бірақ түсінікті')",
+                saveProject: "Жобаны Сақтау",
+                cancel: "Болдырмау",
+                threadTopic: "Тред Тақырыбы",
+                threadTopicPlaceholder: "мыс., 'Стартап құрудан алған 10 сабақ'",
+                threadStyle: "Тред Стилі",
+                threadStyleEducational: "📚 Білім беретін",
+                threadStyleStorytelling: "📖 Әңгімелік",
+                threadStyleControversial: "🔥 Провокациялық",
+                threadStyleListicle: "📝 Тізім",
+                threadStyleMotivational: "💪 Мотивациялық",
+                threadStyleHumorous: "😄 Әзілді",
+                contentLanguage: "Тіл",
+                numberOfTweets: "Твиттер Саны (3-15)",
+                tweets: "твит",
+                generateThread: "Тред Жасау",
+                loadingMessage: "Вирустық тредіңізді жасап жатырмыз...",
+                yourThread: "Сіздің Тредіңіз",
+                copyAll: "Барлығын Көшіру",
+                regenerate: "Қайта Жасау",
+                proTips: "💡 Вирустық Тредтер үшін Кеңестер",
+                tip1: "Бірінші твитте батыл мәлімдеме немесе сұрақпен тартыңыз",
+                tip2: "Оқылымдылық үшін жолдар мен эмодзиларды стратегиялық пайдаланыңыз",
+                tip3: "Нақты әрекетке шақырумен аяқтаңыз (жазылу, ретвит, қатысу)",
+                tip4: "Шыңдық сағаттарда жариялаңыз (таңғы 9-11 немесе кешкі 6-9)",
+                copy: "Көшіру",
+                characters: "таңба",
+                projectSaved: "Жоба сақталды! 💾",
+                tweetCopied: "Твит көшірілді! 📋",
+                allTweetsCopied: "Барлық твиттер көшірілді! 📋",
+                fillRequired: "Міндетті өрістерді толтырыңыз (Жоба Атауы және Миссия)",
+                enterTopic: "Тред тақырыбын енгізіңіз!"
+            }
+        };
+
+        let currentLang = localStorage.getItem('interfaceLang') || 'en';
+
+        function translate(lang) {
+            currentLang = lang;
+            localStorage.setItem('interfaceLang', lang);
+            
+            // Translate all elements with data-i18n
+            document.querySelectorAll('[data-i18n]').forEach(element => {
+                const key = element.getAttribute('data-i18n');
+                if (translations[lang] && translations[lang][key]) {
+                    element.textContent = translations[lang][key];
+                }
+            });
+
+            // Translate placeholders
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(element => {
+                const key = element.getAttribute('data-i18n-placeholder');
+                if (translations[lang] && translations[lang][key]) {
+                    element.placeholder = translations[lang][key];
+                }
+            });
+
+            // Update project select default option
+            const defaultOption = projectSelect.querySelector('option[value=""]');
+            if (defaultOption) {
+                defaultOption.textContent = translations[lang].selectProject;
+            }
+        }
+
+        const topicInput = document.getElementById('topicInput');
+        const styleSelect = document.getElementById('styleSelect');
+        const languageSelect = document.getElementById('languageSelect');
+        const tweetCount = document.getElementById('tweetCount');
+        const tweetCountDisplay = document.getElementById('tweetCountDisplay');
+        const generateBtn = document.getElementById('generateBtn');
+        const loadingState = document.getElementById('loadingState');
+        const resultsSection = document.getElementById('resultsSection');
+        const threadContainer = document.getElementById('threadContainer');
+        const copyAllBtn = document.getElementById('copyAllBtn');
+        const regenerateBtn = document.getElementById('regenerateBtn');
+
+        // Project management elements
+        const projectSelect = document.getElementById('projectSelect');
+        const addProjectBtn = document.getElementById('addProjectBtn');
+        const projectModal = document.getElementById('projectModal');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const cancelModalBtn = document.getElementById('cancelModalBtn');
+        const saveProjectBtn = document.getElementById('saveProjectBtn');
+        const interfaceLanguage = document.getElementById('interfaceLanguage');
+
+        let currentThread = [];
+        let projects = JSON.parse(localStorage.getItem('threadProjects') || '[]');
+
+        // Initialize interface language
+        interfaceLanguage.value = currentLang;
+        translate(currentLang);
+
+        // Interface language change handler
+        interfaceLanguage.addEventListener('change', (e) => {
+            translate(e.target.value);
+        });
+
+        // Load projects on page load
+        loadProjects();
+
+        // Project modal handlers
+        addProjectBtn.addEventListener('click', () => {
+            projectModal.classList.remove('hidden');
+        });
+
+        closeModalBtn.addEventListener('click', () => {
+            projectModal.classList.add('hidden');
+            clearProjectForm();
+        });
+
+        cancelModalBtn.addEventListener('click', () => {
+            projectModal.classList.add('hidden');
+            clearProjectForm();
+        });
+
+        saveProjectBtn.addEventListener('click', () => {
+            const name = document.getElementById('projectName').value.trim();
+            const mission = document.getElementById('projectMission').value.trim();
+            const audience = document.getElementById('projectAudience').value.trim();
+            const commStyle = document.getElementById('projectCommStyle').value;
+            const values = document.getElementById('projectValues').value.trim();
+            const topics = document.getElementById('projectTopics').value.trim();
+            const voice = document.getElementById('projectVoice').value.trim();
+
+            if (!name || !mission) {
+                alert(translations[currentLang].fillRequired);
+                return;
+            }
+
+            const project = {
+                id: Date.now(),
+                name,
+                mission,
+                audience,
+                commStyle,
+                values,
+                topics,
+                voice
+            };
+
+            projects.push(project);
+            localStorage.setItem('threadProjects', JSON.stringify(projects));
+            loadProjects();
+            projectModal.classList.add('hidden');
+            clearProjectForm();
+            showToast(translations[currentLang].projectSaved);
+        });
+
+        function loadProjects() {
+            projectSelect.innerHTML = `<option value="">${translations[currentLang].selectProject}</option>`;
+            projects.forEach(project => {
+                const option = document.createElement('option');
+                option.value = project.id;
+                option.textContent = project.name;
+                projectSelect.appendChild(option);
+            });
+        }
+
+        function clearProjectForm() {
+            document.getElementById('projectName').value = '';
+            document.getElementById('projectMission').value = '';
+            document.getElementById('projectAudience').value = '';
+            document.getElementById('projectCommStyle').value = 'professional';
+            document.getElementById('projectValues').value = '';
+            document.getElementById('projectTopics').value = '';
+            document.getElementById('projectVoice').value = '';
+        }
+
+        function getSelectedProject() {
+            const projectId = projectSelect.value;
+            if (!projectId) return null;
+            return projects.find(p => p.id == projectId);
+        }
+
+        // Update tweet count display
+        tweetCount.addEventListener('input', (e) => {
+            tweetCountDisplay.textContent = e.target.value;
+        });
+
+        // Generate thread
+        generateBtn.addEventListener('click', generateThread);
+        regenerateBtn.addEventListener('click', generateThread);
+
+        async function generateThread() {
+            const topic = topicInput.value.trim();
+            const style = styleSelect.value;
+            const language = languageSelect.value;
+            const count = parseInt(tweetCount.value);
+            const project = getSelectedProject();
+
+            if (!topic) {
+                alert(translations[currentLang].enterTopic);
+                return;
+            }
+
+            // Language instructions
+            const languageInstructions = {
+                english: 'Write the thread in English.',
+                russian: 'Напиши тред на русском языке. Используй естественный русский язык.',
+                kazakh: 'Тредті қазақ тілінде жаз. Таза қазақ тілін қолдан.'
+            };
+
+            // Build project context if a project is selected
+            let projectContext = '';
+            if (project) {
+                projectContext = `
+
+Project Context:
+- Project Name: ${project.name}
+- Mission: ${project.mission}
+${project.audience ? `- Target Audience: ${project.audience}` : ''}
+${project.commStyle ? `- Communication Style: ${project.commStyle}` : ''}
+${project.values ? `- Key Values: ${project.values}` : ''}
+${project.topics ? `- Key Topics: ${project.topics}` : ''}
+${project.voice ? `- Brand Voice: ${project.voice}` : ''}
+
+IMPORTANT: Use this project context to shape the thread. Align the content with the project's mission, values, and communication style. Speak to the target audience appropriately.`;
+            }
+
+            // Show loading state
+            loadingState.classList.remove('hidden');
+            resultsSection.classList.add('hidden');
+            generateBtn.disabled = true;
+
+            try {
+                const prompt = `Create a viral Twitter/X thread about: "${topic}"
+
+Style: ${style}
+Number of tweets: ${count}
+${languageInstructions[language]}${projectContext}
+
+Requirements:
+- First tweet must be a powerful hook that stops scrollers
+- Each tweet should be 200-280 characters (optimal engagement length)
+- Use strategic line breaks for readability
+- Include relevant emojis (but not too many)
+- Build a narrative arc across the thread
+- End with a strong call-to-action
+- Number each tweet (1/X format) at the end
+
+Return ONLY a JSON array of tweet objects like this:
+[
+  {"number": 1, "total": ${count}, "content": "Tweet text here"},
+  {"number": 2, "total": ${count}, "content": "Tweet text here"}
+]
+
+Make it engaging, actionable, and likely to go viral. No explanations, just the JSON array.`;
+
+                const response = await fetch('https://api.anthropic.com/v1/messages', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        model: 'claude-sonnet-4-20250514',
+                        max_tokens: 1000,
+                        messages: [{
+                            role: 'user',
+                            content: prompt
+                        }]
+                    })
+                });
+
+                const data = await response.json();
+                const textContent = data.content.find(item => item.type === 'text')?.text || '';
+                
+                // Extract JSON from response
+                const jsonMatch = textContent.match(/\[[\s\S]*\]/);
+                if (jsonMatch) {
+                    currentThread = JSON.parse(jsonMatch[0]);
+                    displayThread(currentThread);
+                } else {
+                    throw new Error('Could not parse thread response');
+                }
+
+            } catch (error) {
+                console.error('Error generating thread:', error);
+                alert('Failed to generate thread. Please try again!');
+            } finally {
+                loadingState.classList.add('hidden');
+                generateBtn.disabled = false;
+            }
+        }
+
+        function displayThread(tweets) {
+            threadContainer.innerHTML = '';
+            
+            tweets.forEach((tweet, index) => {
+                const tweetDiv = document.createElement('div');
+                tweetDiv.className = 'thread-card rounded-xl p-6';
+                
+                const content = tweet.content || tweet.text || '';
+                const tweetNumber = `${tweet.number || index + 1}/${tweet.total || tweets.length}`;
+                
+                tweetDiv.innerHTML = `
+                    <div class="flex justify-between items-start mb-3">
+                        <span class="text-gray-400 font-bold text-sm">${tweetNumber}</span>
+                        <button 
+                            onclick="copyTweet(${index})" 
+                            class="text-gray-500 hover:text-white transition text-sm"
+                        >
+                            📋 ${translations[currentLang].copy}
+                        </button>
+                    </div>
+                    <p class="text-white leading-relaxed whitespace-pre-wrap">${content}</p>
+                    <div class="mt-3 text-sm text-gray-600">
+                        ${content.length} ${translations[currentLang].characters}
+                    </div>
+                `;
+                
+                threadContainer.appendChild(tweetDiv);
+            });
+
+            resultsSection.classList.remove('hidden');
+            resultsSection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        window.copyTweet = function(index) {
+            const tweet = currentThread[index];
+            const content = tweet.content || tweet.text || '';
+            navigator.clipboard.writeText(content).then(() => {
+                showToast(translations[currentLang].tweetCopied);
+            });
+        };
+
+        copyAllBtn.addEventListener('click', () => {
+            const allTweets = currentThread.map(t => t.content || t.text || '').join('\n\n');
+            navigator.clipboard.writeText(allTweets).then(() => {
+                showToast(translations[currentLang].allTweetsCopied);
+            });
+        });
+
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'fixed bottom-8 right-8 bg-white text-black px-6 py-3 rounded-lg shadow-lg z-50 transition transform';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
